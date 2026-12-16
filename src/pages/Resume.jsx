@@ -1,4 +1,4 @@
-import resumePDF from "../assets/Udhaya_Vadivel_Sample.pdf";
+import resumePDF from "../assets/resume.pdf";
 function Resume() {
   const resumeSections = [
     {

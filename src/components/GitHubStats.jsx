@@ -151,9 +151,13 @@ function GitHubStats() {
                     "Explore this repository to learn more about the project and its implementation."}
                 </p>
 
-                <p className="text-sm text-gray-500 mt-4">
-                  Language: {repo.language || "Not specified"}
-                </p>
+              <p className="text-sm text-gray-500 mt-4">
+  Language: {
+    repo.name === "Library-Management-Database-System"
+      ? "MongoDB"
+      : repo.language || "Not specified"
+  }
+</p>
 
                 <a
                   href={repo.html_url}
