@@ -1,4 +1,4 @@
-import resumePDF from "../assets/udhaya_resume.pdf";
+
 function Resume() {
   const resumeSections = [
     {
@@ -89,12 +89,12 @@ function Resume() {
 
             <div className="text-center mt-10">
               <a
-                href={resumePDF}
-                download="Udhaya-Vadivel-Resume.pdf"
-                className="inline-flex items-center justify-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold shadow-lg hover:bg-blue-700 hover:-translate-y-1 transition-all duration-300"
-              >
-                📄 Download My Resume ↓
-              </a>
+  href="/udhaya_resume.pdf"
+  download="Udhaya-Vadivel-Resume.pdf"
+  className="inline-flex items-center justify-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold shadow-lg hover:bg-blue-700 hover:-translate-y-1 transition-all duration-300"
+>
+  📄 Download My Resume ↓
+</a>
 
               <p className="text-sm text-gray-400 mt-4">
                 Download my resume in PDF format.

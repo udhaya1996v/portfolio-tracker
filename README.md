@@ -48,19 +48,19 @@ The **Personal Portfolio + Coding Tracker** is a responsive web application buil
 
 ```text
 portfolio-tracker/
-│
+├── public/
+│   ├── favicon.svg
+│   ├── icons.svg
+│   └── udhaya_resume.pdf
 ├── src/
 │   ├── assets/
 │   │   ├── hero.png
 │   │   ├── react.svg
-│   │   ├── Udhaya_Vadivel_Sample.pdf
 │   │   └── vite.svg
-│   │
 │   ├── components/
 │   │   ├── Footer.jsx
 │   │   ├── GitHubStats.jsx
 │   │   └── Navbar.jsx
-│   │
 │   ├── pages/
 │   │   ├── About.jsx
 │   │   ├── Home.jsx
@@ -68,19 +68,12 @@ portfolio-tracker/
 │   │   ├── Resume.jsx
 │   │   ├── Skills.jsx
 │   │   └── Tracker.jsx
-│   │
 │   ├── App.css
 │   ├── App.jsx
-│   ├── index.css
 │   └── main.jsx
-│
-├── .gitignore
-├── eslint.config.js
 ├── index.html
 ├── package.json
-├── package-lock.json
-├── vite.config.js
-└── README.md
+└── vite.config.js
 
 ## ⚙️ Installation and Setup
 
