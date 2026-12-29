@@ -50,14 +50,7 @@ function Footer() {
               >
                 GitHub Profile ↗
               </a>
-              <a
-                href="https://www.linkedin.com/in/udhaya-vadivel/"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-blue-400 transition"
-              >
-                LinkedIn Profile ↗
-              </a>
+              
             </div>
           </div>
 
