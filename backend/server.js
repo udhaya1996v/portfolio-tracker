@@ -18,10 +18,8 @@ app.get("/", (req, res) => {
 // GitHub Profile API
 app.get("/api/github", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.github.com/users/udhaya1996v"
-    );
-
+    const response = await fetch("https://api.github.com/users/udhaya1996v");
+console.log("GitHub response status:", response.status);
     if (!response.ok) {
   const errorBody = await response.text();
 
