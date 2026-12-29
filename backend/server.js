@@ -76,38 +76,107 @@ app.get("/api/github/repos", async (req, res) => {
   }
 });
 
+
 // GitHub Recent Activity API
 app.get("/api/github/activity", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.github.com/users/udhaya1996v/events/public?per_page=100",
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-          Accept: "application/vnd.github+json",
-        },
-      }
-    );
+    const username = "udhaya1996v";
 
-    if (!response.ok) {
-      const errorBody = await response.text();
-      console.error("GitHub Activity Details:", errorBody);
-      throw new Error(`GitHub activity request failed: ${response.status}`);
-    }
+    const headers = {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+    };
 
-    const events = await response.json();
+    // Get current date in India
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
 
+    // Calculate Monday
+    const [year, month, day] = today.split("-").map(Number);
+    const mondayDate = new Date(Date.UTC(year, month - 1, day));
+
+    const weekday = mondayDate.getUTCDay();
+    const offset = weekday === 0 ? -6 : 1 - weekday;
+
+    mondayDate.setUTCDate(mondayDate.getUTCDate() + offset);
+
+    const monday = mondayDate.toISOString().split("T")[0];
+
+    // Initialize seven days
     const commitsByDate = {};
 
-    events.forEach((event) => {
-      if (event.type === "PushEvent") {
-        const date = event.created_at.split("T")[0];
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(`${monday}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate() + i);
 
-        commitsByDate[date] =
-          (commitsByDate[date] || 0) +
-          (event.payload?.commits?.length || 0);
+      commitsByDate[date.toISOString().split("T")[0]] = 0;
+    }
+
+    const since = new Date(
+      `${monday}T00:00:00+05:30`
+    ).toISOString();
+
+    const until = new Date().toISOString();
+
+    // Fetch public repositories
+    const reposResponse = await fetch(
+      `https://api.github.com/users/${username}/repos?type=owner&per_page=100`,
+      { headers }
+    );
+
+    if (!reposResponse.ok) {
+      throw new Error(`Repositories API: ${reposResponse.status}`);
+    }
+
+    const repos = await reposResponse.json();
+
+    // Fetch commits from each repository
+    const results = await Promise.all(
+      repos.map(async (repo) => {
+        const url =
+          `https://api.github.com/repos/${username}/${repo.name}/commits` +
+          `?author=${username}&since=${encodeURIComponent(since)}` +
+          `&until=${encodeURIComponent(until)}&per_page=100`;
+
+        const response = await fetch(url, { headers });
+
+        if (response.status === 409) return [];
+
+        if (!response.ok) {
+          console.error(
+            `Commit API error (${repo.name}):`,
+            response.status
+          );
+          return [];
+        }
+
+        return response.json();
+      })
+    );
+
+    // Count commits by Indian date
+    results.flat().forEach((commit) => {
+      const commitDate = commit.commit?.author?.date;
+
+      if (!commitDate) return;
+
+      const dateKey = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(commitDate));
+
+      if (commitsByDate[dateKey] !== undefined) {
+        commitsByDate[dateKey]++;
       }
     });
+
+    console.log("GitHub weekly activity:", commitsByDate);
 
     res.json(commitsByDate);
   } catch (error) {
