@@ -23,9 +23,9 @@ function Navbar() {
           <a href="#resume" className="hover:text-blue-600 transition">
             Resume
           </a>
-          <a href="#github" className="hover:text-blue-600 transition">
-            GitHub
-          </a>
+          <a href="#coding-activity" className="hover:text-blue-600 transition">
+  Coding Activity
+</a>
         </div>
       </div>
     </nav>

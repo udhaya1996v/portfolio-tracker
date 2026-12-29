@@ -2,7 +2,9 @@
 
 ## 📌 Project Overview
 
-The **Personal Portfolio + Coding Tracker** is a responsive web application built using React and Tailwind CSS. It showcases personal information, technical skills, projects, and resume while providing a built-in tracker to monitor DSA problem-solving progress and coding activity.
+The **Personal Portfolio + Coding Tracker** is a full-stack web application built using React, Tailwind CSS, and Node.js. It showcases personal information, technical skills, projects, and resume while providing a coding tracker to monitor DSA problem-solving progress and coding activity.
+
+The application also integrates GitHub and LeetCode APIs to display coding profiles and activity.
 
 ## 🚀 Features
 
@@ -30,82 +32,134 @@ The **Personal Portfolio + Coding Tracker** is a responsive web application buil
 - Display GitHub profile information.
 - Show public repositories, followers, and following.
 - Display latest repositories.
+- Display recent coding activity.
 - Provide links to GitHub repositories.
+
+### 4. LeetCode Integration
+- Display total problems solved.
+- Show Easy, Medium, and Hard problem statistics.
+- Display recent accepted problems.
+- Provide a link to the LeetCode profile.
 
 ## 🛠️ Technologies Used
 
+**Frontend**
 - React.js
 - JavaScript
 - Tailwind CSS
 - HTML5
 - CSS3
-- GitHub REST API
-- Browser localStorage
-- Git and GitHub
 - Vite
+
+**Backend**
+- Node.js
+- Express.js
+- GitHub REST API
+- LeetCode GraphQL API
+
+**Tools**
+- Git and GitHub
+- Browser localStorage
+- Netlify
+- Render
 
 ## 📂 Project Structure
 
 ```text
 portfolio-tracker/
-├── public/
-│   ├── favicon.svg
-│   ├── icons.svg
-│   └── udhaya_resume.pdf
-├── src/
-│   ├── assets/
-│   │   ├── hero.png
-│   │   ├── react.svg
-│   │   └── vite.svg
-│   ├── components/
-│   │   ├── Footer.jsx
-│   │   ├── GitHubStats.jsx
-│   │   └── Navbar.jsx
-│   ├── pages/
-│   │   ├── About.jsx
-│   │   ├── Home.jsx
-│   │   ├── Projects.jsx
-│   │   ├── Resume.jsx
-│   │   ├── Skills.jsx
-│   │   └── Tracker.jsx
-│   ├── App.css
-│   ├── App.jsx
-│   └── main.jsx
-├── index.html
-├── package.json
-└── vite.config.js
+├── backend/
+│   ├── node_modules/
+│   ├── server.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   │   └── hero.png
+│   │   ├── components/
+│   │   │   ├── BackendStatus.jsx
+│   │   │   ├── Footer.jsx
+│   │   │   ├── GitHubStats.jsx
+│   │   │   ├── LeetCodeProblems.jsx
+│   │   │   ├── LeetCodeStats.jsx
+│   │   │   ├── Navbar.jsx
+│   │   │   └── PlatformActivity.jsx
+│   │   ├── pages/
+│   │   │   ├── About.jsx
+│   │   │   ├── Home.jsx
+│   │   │   ├── Projects.jsx
+│   │   │   ├── Resume.jsx
+│   │   │   ├── Skills.jsx
+│   │   │   └── Tracker.jsx
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+│
+├── .gitignore
+└── README.md
+```
 
 ## ⚙️ Installation and Setup
 
-**1. Clone the repository**
+### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/udhaya1996v/portfolio-tracker.git
 ```
 
-**2. Navigate to the project folder**
+### 2. Navigate to the project folder
 
 ```bash
 cd portfolio-tracker
 ```
 
-**3. Install dependencies**
+### 3. Start the backend
 
 ```bash
+cd backend
 npm install
-```
-
-**4. Start the development server**
-
-```bash
 npm run dev
 ```
 
-**5. Open in your browser**
+The backend runs at:
+
+```text
+http://localhost:5000
+```
+
+### 4. Start the frontend
+
+Open a new terminal from the project root:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend runs at:
 
 ```text
 http://localhost:5173
 ```
+
+## 🔗 Backend API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend status |
+| GET | `/api/github` | GitHub profile |
+| GET | `/api/github/repos` | GitHub repositories |
+| GET | `/api/github/activity` | GitHub coding activity |
+| GET | `/api/leetcode` | LeetCode statistics |
+| GET | `/api/leetcode/recent` | Recent accepted problems |
 
 ## 📊 DSA Progress Tracking
 
@@ -115,10 +169,12 @@ Problem records are stored in browser localStorage.
 
 ## 🌐 Deployment
 
-The application can be deployed using:
+- **Frontend:** Netlify
+- **Backend:** Render
 
-- Netlify
-- GitHub Pages
+The frontend communicates with the deployed backend using the `VITE_API_URL` environment variable.
+
+For local development, the frontend uses `http://localhost:5000` as its backend URL by default.
 
 ## 👩‍💻 Developer
 
@@ -128,4 +184,4 @@ The application can be deployed using:
 
 ## 🎯 Project Objective
 
-To build a professional personal portfolio while developing a practical coding tracker that encourages consistent DSA practice and helps monitor programming progress.
+To build a professional personal portfolio while developing a practical coding tracker that encourages consistent DSA practice and helps monitor programming progress through GitHub and LeetCode integrations.

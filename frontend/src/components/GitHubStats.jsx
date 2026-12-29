@@ -24,34 +24,34 @@ function GitHubStats() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadGitHubData() {
-      try {
-        const [profileResponse, repoResponse] = await Promise.all([
-          fetch("https://api.github.com/users/udhaya1996v"),
-          fetch(
-            "https://api.github.com/users/udhaya1996v/repos?sort=updated&per_page=6",
-          ),
-        ]);
 
-        if (!profileResponse.ok || !repoResponse.ok) {
-          throw new Error("Unable to load GitHub data");
-        }
+useEffect(() => {
+  async function loadGitHubData() {
+    try {
+      const [profileResponse, repoResponse] = await Promise.all([
+        fetch("http://localhost:5000/api/github"),
+        fetch("http://localhost:5000/api/github/repos"),
+      ]);
 
-        const profileData = await profileResponse.json();
-        const repoData = await repoResponse.json();
-
-        setProfile(profileData);
-        setRepositories(repoData);
-      } catch (err) {
-        setError("Unable to load GitHub information. Please try again later.");
-      } finally {
-        setLoading(false);
+      if (!profileResponse.ok || !repoResponse.ok) {
+        throw new Error("Unable to load GitHub data");
       }
-    }
 
-    loadGitHubData();
-  }, []);
+      const profileData = await profileResponse.json();
+      const repoData = await repoResponse.json();
+
+      setProfile(profileData);
+      setRepositories(repoData);
+    } catch (err) {
+      console.error("GitHub Fetch Error:", err);
+      setError("Unable to load GitHub information. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  loadGitHubData();
+}, []);
 
   if (loading) {
     return <p className="text-center py-16">Loading GitHub profile...</p>;
@@ -152,11 +152,7 @@ function GitHubStats() {
                 </p>
 
               <p className="text-sm text-gray-500 mt-4">
-  Language: {
-    repo.name === "Library-Management-Database-System"
-      ? "MongoDB"
-      : repo.language || "Not specified"
-  }
+  Language: {repo.language || "Not specified"}
 </p>
 
                 <a

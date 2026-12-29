@@ -1,3 +1,4 @@
+
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -5,7 +6,7 @@ import Projects from "./pages/Projects";
 import Skills from "./pages/Skills";
 import Resume from "./pages/Resume";
 import Tracker from "./pages/Tracker";
-import GitHubStats from "./components/GitHubStats";
+import PlatformActivity from "./components/PlatformActivity";
 import Footer from "./components/Footer";
 
 function App() {
@@ -18,7 +19,8 @@ function App() {
       <Skills />
       <Resume />
       <Tracker />
-      <GitHubStats />
+      <PlatformActivity />
+      
       <Footer />
     </div>
   );
