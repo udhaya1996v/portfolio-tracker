@@ -17,7 +17,6 @@ function getDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 }
 
@@ -27,68 +26,62 @@ function PlatformActivity() {
   const [leetcode, setLeetcode] = useState(null);
   const [githubActivity, setGithubActivity] = useState({});
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     async function fetchPlatformData() {
-      try {
-        const [
-          githubResponse,
-          repoResponse,
-          leetcodeResponse,
-          activityResponse,
-        ] = await Promise.all([
-          fetch(`${API_URL}/api/github`),
-          fetch(`${API_URL}/api/github/repos`),
-          fetch(`${API_URL}/api/leetcode`),
-          fetch(`${API_URL}/api/github/activity`),
-        ]);
+      const requests = [
+        { key: "github", url: `${API_URL}/api/github` },
+        { key: "repos", url: `${API_URL}/api/github/repos` },
+        { key: "leetcode", url: `${API_URL}/api/leetcode` },
+        { key: "activity", url: `${API_URL}/api/github/activity` },
+      ];
 
-        if (
-          !githubResponse.ok ||
-          !repoResponse.ok ||
-          !leetcodeResponse.ok ||
-          !activityResponse.ok
-        ) {
-          throw new Error("Unable to load platform data");
+      const results = await Promise.allSettled(
+        requests.map(async (request) => {
+          const response = await fetch(request.url);
+
+          if (!response.ok) {
+            throw new Error(`${request.key} API failed`);
+          }
+
+          return response.json();
+        })
+      );
+
+      results.forEach((result, index) => {
+        if (result.status !== "fulfilled") {
+          console.error(
+            `${requests[index].key} API error:`,
+            result.reason
+          );
+          return;
         }
 
-        const githubData = await githubResponse.json();
-        const repoData = await repoResponse.json();
-        const leetcodeData = await leetcodeResponse.json();
-        const activityData = await activityResponse.json();
+        const data = result.value;
 
-        setGithub(githubData);
-        setRepositories(repoData);
-        setLeetcode(leetcodeData);
-        setGithubActivity(activityData);
-      } catch (err) {
-        setError(
-          "Unable to load platform activity. Please check your backend."
-        );
-      } finally {
-        setLoading(false);
-      }
+        switch (requests[index].key) {
+          case "github":
+            setGithub(data);
+            break;
+          case "repos":
+            setRepositories(Array.isArray(data) ? data : []);
+            break;
+          case "leetcode":
+            setLeetcode(data);
+            break;
+          case "activity":
+            setGithubActivity(data || {});
+            break;
+          default:
+            break;
+        }
+      });
+
+      setLoading(false);
     }
 
     fetchPlatformData();
   }, []);
-
-  if (loading) {
-    return (
-      <p className="text-center py-8">
-        Loading platform activity...
-      </p>
-    );
-  }
-
-  if (error) {
-    return (
-      <p className="text-center text-red-500 py-8">
-        {error}
-      </p>
-    );
-  }
 
   const submissions =
     leetcode?.submitStats?.acSubmissionNum || [];
@@ -98,14 +91,12 @@ function PlatformActivity() {
       (item) => item.difficulty === difficulty
     )?.count || 0;
 
-  // LeetCode chart data
   const leetcodeChartData = [
     { difficulty: "Easy", count: getCount("Easy") },
     { difficulty: "Medium", count: getCount("Medium") },
     { difficulty: "Hard", count: getCount("Hard") },
   ];
 
-  // GitHub activity for the last 7 days
   const githubChartData = Array.from(
     { length: 7 },
     (_, index) => {
@@ -126,10 +117,9 @@ function PlatformActivity() {
   return (
     <section
       id="coding-activity"
-      className="bg-gray-950 text-white py-16 px-6"
+      className="bg-gray-950 text-white py-16 px-6 scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto">
-
         <h2 className="text-3xl font-bold text-center mb-3">
           Live Platform Activity
         </h2>
@@ -138,8 +128,13 @@ function PlatformActivity() {
           Real statistics from my GitHub and LeetCode profiles.
         </p>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        {loading && (
+          <p className="text-center text-gray-400 mb-6">
+            Loading platform activity...
+          </p>
+        )}
 
+        <div className="grid md:grid-cols-2 gap-6">
           {/* GitHub */}
           <div className="bg-gray-900 rounded-xl p-6">
             <h3 className="text-xl font-semibold mb-4">
@@ -147,7 +142,7 @@ function PlatformActivity() {
             </h3>
 
             <p className="text-3xl font-bold text-green-400">
-              {github?.public_repos ?? 0}
+              {github?.public_repos ?? "--"}
             </p>
 
             <p className="text-gray-400 mb-5">
@@ -164,14 +159,18 @@ function PlatformActivity() {
                   className="block border-b border-gray-700 pb-2 hover:text-green-400"
                 >
                   {repo.name}
-
                   <p className="text-sm text-gray-400">
-                    {repo.description ||
-                      "No description available"}
+                    {repo.description || "No description available"}
                   </p>
                 </a>
               ))}
             </div>
+
+            {!loading && !github && (
+              <p className="text-sm text-yellow-400 mt-3">
+                GitHub statistics are temporarily unavailable.
+              </p>
+            )}
 
             <a
               href="https://github.com/udhaya1996v"
@@ -182,7 +181,6 @@ function PlatformActivity() {
               View GitHub Profile →
             </a>
 
-            {/* GitHub Chart */}
             <div className="mt-8">
               <h4 className="font-semibold mb-4">
                 Recent GitHub Activity
@@ -190,21 +188,9 @@ function PlatformActivity() {
 
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={githubChartData}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#374151"
-                  />
-
-                  <XAxis
-                    dataKey="day"
-                    stroke="#9ca3af"
-                  />
-
-                  <YAxis
-                    stroke="#9ca3af"
-                    allowDecimals={false}
-                  />
-
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="day" stroke="#9ca3af" />
+                  <YAxis stroke="#9ca3af" allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: "#1f2937",
@@ -212,7 +198,6 @@ function PlatformActivity() {
                       color: "#fff",
                     }}
                   />
-
                   <Bar
                     dataKey="commits"
                     fill="#22c55e"
@@ -273,7 +258,6 @@ function PlatformActivity() {
               View LeetCode Profile →
             </a>
 
-            {/* LeetCode Chart */}
             <div className="mt-8">
               <h4 className="font-semibold mb-4">
                 Problems by Difficulty
@@ -281,21 +265,9 @@ function PlatformActivity() {
 
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={leetcodeChartData}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#374151"
-                  />
-
-                  <XAxis
-                    dataKey="difficulty"
-                    stroke="#9ca3af"
-                  />
-
-                  <YAxis
-                    stroke="#9ca3af"
-                    allowDecimals={false}
-                  />
-
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="difficulty" stroke="#9ca3af" />
+                  <YAxis stroke="#9ca3af" allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: "#1f2937",
@@ -303,7 +275,6 @@ function PlatformActivity() {
                       color: "#fff",
                     }}
                   />
-
                   <Bar
                     dataKey="count"
                     fill="#f97316"
@@ -311,13 +282,14 @@ function PlatformActivity() {
                   />
                 </BarChart>
               </ResponsiveContainer>
-
-              <p className="text-xs text-gray-500 text-center">
-                Based on LeetCode accepted submission statistics.
-              </p>
             </div>
-          </div>
 
+            {!loading && !leetcode && (
+              <p className="text-sm text-yellow-400 mt-3">
+                LeetCode statistics are temporarily unavailable.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </section>
