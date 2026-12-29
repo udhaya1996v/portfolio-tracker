@@ -18,7 +18,15 @@ app.get("/", (req, res) => {
 // GitHub Profile API
 app.get("/api/github", async (req, res) => {
   try {
-    const response = await fetch("https://api.github.com/users/udhaya1996v");
+    const response = await fetch(
+  "https://api.github.com/users/udhaya1996v",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+    },
+  }
+);
 console.log("GitHub response status:", response.status);
     if (!response.ok) {
   const errorBody = await response.text();
@@ -43,11 +51,19 @@ console.log("GitHub response status:", response.status);
 app.get("/api/github/repos", async (req, res) => {
   try {
     const response = await fetch(
-      "https://api.github.com/users/udhaya1996v/repos?sort=updated&per_page=6"
+      "https://api.github.com/users/udhaya1996v/repos?sort=updated&per_page=6",
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+          Accept: "application/vnd.github+json",
+        },
+      }
     );
 
     if (!response.ok) {
-      throw new Error("GitHub repositories request failed");
+      const errorBody = await response.text();
+      console.error("GitHub Repositories Details:", errorBody);
+      throw new Error(`GitHub repositories request failed: ${response.status}`);
     }
 
     const data = await response.json();
@@ -64,11 +80,19 @@ app.get("/api/github/repos", async (req, res) => {
 app.get("/api/github/activity", async (req, res) => {
   try {
     const response = await fetch(
-      "https://api.github.com/users/udhaya1996v/events/public?per_page=100"
+      "https://api.github.com/users/udhaya1996v/events/public?per_page=100",
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+          Accept: "application/vnd.github+json",
+        },
+      }
     );
 
     if (!response.ok) {
-      throw new Error("GitHub activity request failed");
+      const errorBody = await response.text();
+      console.error("GitHub Activity Details:", errorBody);
+      throw new Error(`GitHub activity request failed: ${response.status}`);
     }
 
     const events = await response.json();
@@ -94,7 +118,6 @@ app.get("/api/github/activity", async (req, res) => {
     });
   }
 });
-
 
 // LeetCode Profile API
 app.get("/api/leetcode", async (req, res) => {
