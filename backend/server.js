@@ -23,8 +23,13 @@ app.get("/api/github", async (req, res) => {
     );
 
     if (!response.ok) {
-      throw new Error("GitHub API request failed");
-    }
+  const errorBody = await response.text();
+
+  console.error("GitHub API Status:", response.status);
+  console.error("GitHub API Details:", errorBody);
+
+  throw new Error(`GitHub API request failed: ${response.status}`);
+}
 
     const data = await response.json();
     res.json(data);
