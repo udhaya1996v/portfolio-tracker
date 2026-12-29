@@ -20,7 +20,6 @@ function App() {
       <Resume />
       <Tracker />
       <PlatformActivity />
-      
       <Footer />
     </div>
   );

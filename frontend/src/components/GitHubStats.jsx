@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
 
+import { useEffect, useState } from "react";
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
 // Fallback descriptions for repositories
 const repositoryDescriptions = {
   "ai-document-chatbot":
@@ -29,8 +31,8 @@ useEffect(() => {
   async function loadGitHubData() {
     try {
       const [profileResponse, repoResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/github"),
-        fetch("http://localhost:5000/api/github/repos"),
+        fetch(`${API_URL}/api/github`),
+fetch(`${API_URL}/api/github/repos`),
       ]);
 
       if (!profileResponse.ok || !repoResponse.ok) {
